@@ -1,26 +1,716 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   Atelier design system
+   Monochrome, editorial, image-first. Square corners, hairline borders,
+   small uppercase tracked labels, generous whitespace, full-bleed imagery.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Raw tokens (runtime CSS variables — usable in inline styles & components)
+   -------------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Neutrals: ink on paper. Imagery supplies the colour, the UI does not. */
+  --ink: #0d0d0d;
+  --ink-soft: #3a3a3a;
+  --muted: #6e6e6e;
+  --subtle: #a3a3a3;
+  --paper: #ffffff;
+  --surface: #f5f4f2; /* warm off-white: product image backdrops, panels */
+  --surface-strong: #ebe9e6;
+  --line: #e3e1de; /* hairline dividers */
+  --line-strong: #0d0d0d; /* outlined controls */
+
+  /* Functional states only — never decorative */
+  --danger: #a3261e;
+  --success: #2f5d3a;
+  --sale: #a3261e;
+
+  /* Layout */
+  --gutter: 1rem; /* 16px mobile */
+  --header-h: 3.5rem; /* 56px mobile */
+  --announce-h: 2rem;
+  --section-y: 3.5rem;
+
+  /* Motion */
+  --ease-out-soft: cubic-bezier(0.2, 0, 0, 1);
+  --duration: 300ms;
+  --duration-slow: 600ms;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (width >= 48rem) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --gutter: 1.5rem; /* 24px tablet */
+    --section-y: 5rem;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (width >= 64rem) {
+  :root {
+    --gutter: 2.5rem; /* 40px desktop */
+    --header-h: 4.5rem; /* 72px desktop */
+    --section-y: 7.5rem;
+  }
+}
+
+@media (width >= 96rem) {
+  :root {
+    --gutter: 3.5rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Tailwind theme (generates utilities: bg-ink, text-muted, border-line, …)
+   -------------------------------------------------------------------------- */
+@theme inline {
+  /* Colours */
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-sale: var(--sale);
+  /* aliases kept for compatibility with scaffolded classes */
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+
+  /* Fonts (variables set by next/font in layout.tsx) */
+  --font-sans: var(--font-brand-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /* Layout tokens → utilities like h-header, top-header, px-gutter, py-section */
+  --spacing-gutter: var(--gutter);
+  --spacing-header: var(--header-h);
+  --spacing-announce: var(--announce-h);
+  --spacing-section: var(--section-y);
+
+  --ease-soft: var(--ease-out-soft);
+}
+
+@theme {
+  /* Containers */
+  --container-site: 120rem; /* 1920px — full-bleed shell */
+  --container-content: 80rem; /* 1280px — editorial & checkout */
+  --container-prose: 42rem; /* 672px — long-form copy */
+
+  /* Type scale. Small, restrained UI text; large, light display text. */
+  --text-eyebrow: 0.6875rem; /* 11px */
+  --text-eyebrow--line-height: 1rem;
+  --text-eyebrow--letter-spacing: 0.12em;
+  --text-eyebrow--font-weight: 500;
+
+  --text-label: 0.75rem; /* 12px — nav, buttons, filters */
+  --text-label--line-height: 1rem;
+  --text-label--letter-spacing: 0.08em;
+  --text-label--font-weight: 500;
+
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.125rem;
+  --text-caption--letter-spacing: 0.01em;
+
+  --text-body: 0.9375rem; /* 15px — geometric faces run small; keep body legible */
+  --text-body--line-height: 1.5rem;
+  --text-body--letter-spacing: 0.01em;
+
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.625rem;
+
+  --text-title: 1.125rem; /* product names on PDP, panel titles */
+  --text-title--line-height: 1.5rem;
+  --text-title--letter-spacing: 0.01em;
+  --text-title--font-weight: 400;
+
+  --text-heading: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
+  --text-heading--line-height: 1.15;
+  --text-heading--letter-spacing: -0.01em;
+  --text-heading--font-weight: 400;
+
+  --text-display: clamp(2.25rem, 1.2rem + 4.2vw, 5.5rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.025em;
+  --text-display--font-weight: 300;
+
+  /* Square everything */
+  --radius-none: 0;
+
+  /* Media ratios */
+  --aspect-product: 4 / 5;
+  --aspect-portrait: 3 / 4;
+  --aspect-hero: 16 / 9;
+  --aspect-hero-mobile: 4 / 5;
+}
+
+/* --------------------------------------------------------------------------
+   Base element defaults
+   -------------------------------------------------------------------------- */
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Hairline by default: border utilities inherit the system line colour */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  img,
+  video {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  ::selection {
+    background-color: var(--ink);
+    color: var(--paper);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  input,
+  select,
+  textarea {
+    border-radius: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Components (in the components layer, so utilities can still override them)
+   -------------------------------------------------------------------------- */
+@layer components {
+  /* ---- Containers ---- */
+  .container-site {
+    width: 100%;
+    max-width: var(--container-site);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .container-content {
+    width: 100%;
+    max-width: calc(var(--container-content) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .container-prose {
+    width: 100%;
+    max-width: calc(var(--container-prose) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  /* Break a child out of a container to the viewport edges */
+  .full-bleed {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+
+  /* ---- Vertical rhythm ---- */
+  .section {
+    padding-block: var(--section-y);
+  }
+  .section-tight {
+    padding-block: calc(var(--section-y) / 2);
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-gap, 1rem);
+  }
+
+  /* ---- Typography roles ---- */
+  .eyebrow {
+    font-size: var(--text-eyebrow);
+    line-height: var(--text-eyebrow--line-height);
+    letter-spacing: var(--text-eyebrow--letter-spacing);
+    font-weight: var(--text-eyebrow--font-weight);
+    text-transform: uppercase;
+  }
+  .label {
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
+    font-weight: var(--text-label--font-weight);
+    text-transform: uppercase;
+  }
+  .display {
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
+    letter-spacing: var(--text-display--letter-spacing);
+    font-weight: var(--text-display--font-weight);
+  }
+  .heading {
+    font-size: var(--text-heading);
+    line-height: var(--text-heading--line-height);
+    letter-spacing: var(--text-heading--letter-spacing);
+    font-weight: var(--text-heading--font-weight);
+  }
+  .price {
+    font-size: var(--text-body);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+
+  /* ---- Buttons: square, uppercase, tracked, 48px tall ---- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding-inline: 2rem;
+    border: 1px solid transparent;
+    border-radius: 0;
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
+    font-weight: var(--text-label--font-weight);
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--duration) var(--ease-out-soft),
+      color var(--duration) var(--ease-out-soft),
+      border-color var(--duration) var(--ease-out-soft);
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    cursor: not-allowed;
+    background-color: var(--surface-strong);
+    border-color: var(--surface-strong);
+    color: var(--subtle);
+  }
+  /* Primary: solid ink, inverts on hover */
+  .btn-primary {
+    background-color: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+  .btn-primary:not(:disabled):hover {
+    background-color: var(--paper);
+    color: var(--ink);
+  }
+  /* Secondary: 1px outline, fills on hover */
+  .btn-secondary {
+    background-color: transparent;
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+  .btn-secondary:not(:disabled):hover {
+    background-color: var(--ink);
+    color: var(--paper);
+  }
+  /* On imagery: white outline over photography */
+  .btn-on-media {
+    background-color: transparent;
+    border-color: var(--paper);
+    color: var(--paper);
+  }
+  .btn-on-media:not(:disabled):hover {
+    background-color: var(--paper);
+    color: var(--ink);
+  }
+  .btn-sm {
+    min-height: 2.5rem;
+    padding-inline: 1.25rem;
+  }
+  .btn-block {
+    width: 100%;
+  }
+  /* Icon-only control (search, bag, wishlist): 44px hit area */
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  /* ---- Links ---- */
+  /* Inline text link: thin underline that tightens on hover */
+  .link {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    text-decoration-color: currentColor;
+    transition: text-decoration-color var(--duration) var(--ease-out-soft);
+  }
+  .link:hover {
+    text-decoration-color: transparent;
+  }
+  /* CTA link: uppercase label with an underline that draws in */
+  .link-cta {
+    position: relative;
+    display: inline-block;
+    padding-block: 0.25rem;
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
+    font-weight: var(--text-label--font-weight);
+    text-transform: uppercase;
+  }
+  .link-cta::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: currentColor;
+    transform-origin: left;
+    transition: transform var(--duration) var(--ease-out-soft);
+  }
+  .link-cta:hover::after {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+  /* Navigation item: no underline at rest, underline on hover / current page */
+  .link-nav {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
+    font-size: var(--text-label);
+    letter-spacing: var(--text-label--letter-spacing);
+    font-weight: var(--text-label--font-weight);
+    text-transform: uppercase;
+  }
+  .link-nav::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transition: transform var(--duration) var(--ease-out-soft);
+  }
+  .link-nav:hover::after,
+  .link-nav[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+
+  /* ---- Borders & dividers ---- */
+  .hairline {
+    border-width: 1px;
+    border-color: var(--line);
+  }
+  .divider {
+    height: 1px;
+    width: 100%;
+    background-color: var(--line);
+  }
+
+  /* ---- Form fields: bottom-rule style ---- */
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line-strong);
+    font-size: 1rem; /* ≥16px prevents iOS zoom on focus */
+    color: var(--ink);
+  }
+  .field::placeholder {
+    color: var(--muted);
+  }
+  .field:focus-visible {
+    outline: none;
+    border-bottom-width: 2px;
+  }
+  .field[aria-invalid="true"] {
+    border-bottom-color: var(--danger);
+  }
+
+  /* ---- Layout primitives ---- */
+  /* Sticky site header, white with a hairline */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: var(--header-h);
+    background-color: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  /* Header grid: nav | centered logo | utility icons */
+  .header-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 100%;
+  }
+
+  /* Product grid: 2 → 3 → 4 columns, tight gaps so imagery reads as a wall */
+  .grid-products {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 0.25rem;
+    row-gap: 2.5rem;
+  }
+  @media (width >= 48rem) {
+    .grid-products {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 0.5rem;
+      row-gap: 3.5rem;
+    }
+  }
+  @media (width >= 80rem) {
+    .grid-products {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* Editorial split: stacks on mobile, 50/50 from tablet */
+  .grid-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+  @media (width >= 48rem) {
+    .grid-split {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Product detail: gallery column + sticky info panel */
+  .grid-pdp {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  @media (width >= 64rem) {
+    .grid-pdp {
+      grid-template-columns: minmax(0, 1.6fr) minmax(22rem, 1fr);
+      gap: 4rem;
+    }
+    .grid-pdp > :last-child {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      align-self: start;
+    }
+  }
+
+  /* Image frames: fixed ratio, warm backdrop while loading, cover crop */
+  .media {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--surface);
+  }
+  .media > img,
+  .media > video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .media-product {
+    aspect-ratio: var(--aspect-product);
+  }
+  .media-portrait {
+    aspect-ratio: var(--aspect-portrait);
+  }
+  .media-hero {
+    aspect-ratio: var(--aspect-hero-mobile);
+  }
+  @media (width >= 48rem) {
+    .media-hero {
+      aspect-ratio: var(--aspect-hero);
+    }
+  }
+  /* Product cards: a second image fades in on hover (pointer devices only) */
+  @media (hover: hover) {
+    .media-swap > img:nth-child(2) {
+      opacity: 0;
+      transition: opacity var(--duration-slow) var(--ease-out-soft);
+    }
+    .media-swap:hover > img:nth-child(2) {
+      opacity: 1;
+    }
+  }
+  /* Bottom scrim so text over photography stays legible */
+  .scrim::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.15) 45%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* Inverted section (black band: footer, campaign blocks) */
+  .theme-inverse {
+    --ink: #ffffff;
+    --ink-soft: #d6d6d6;
+    --muted: #9a9a9a;
+    --paper: #0d0d0d;
+    --surface: #1a1a1a;
+    --line: #2e2e2e;
+    --line-strong: #ffffff;
+    background-color: var(--paper);
+    color: var(--ink);
+  }
+
+  /* Hide horizontal scrollbar for swipeable rails (carousels, filter chips) */
+  .rail {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 72%;
+    gap: 0.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .rail > * {
+    scroll-snap-align: start;
+  }
+  @media (width >= 48rem) {
+    .rail {
+      grid-auto-columns: calc((100% - 0.5rem) / 3);
+    }
+  }
+  @media (width >= 80rem) {
+    .rail {
+      grid-auto-columns: calc((100% - 0.75rem) / 4);
+    }
+  }
+
+  /* Product gallery: full-width swipe strip on small screens,
+     vertical stack of large images from desktop */
+  .gallery {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    gap: 0.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .gallery::-webkit-scrollbar {
+    display: none;
+  }
+  .gallery > * {
+    scroll-snap-align: start;
+  }
+  @media (width >= 48rem) and (width < 64rem) {
+    .gallery {
+      grid-auto-columns: calc((100% - 0.25rem) / 2);
+    }
+  }
+  @media (width >= 64rem) {
+    .gallery {
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      overflow: visible;
+    }
+  }
+
+  /* Disclosure rows (product details, FAQs): hairline-separated, +/− marker */
+  .accordion {
+    border-top: 1px solid var(--line);
+  }
+  .accordion:last-of-type {
+    border-bottom: 1px solid var(--line);
+  }
+  .accordion > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.5rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: var(--text-label);
+    letter-spacing: var(--text-label--letter-spacing);
+    font-weight: var(--text-label--font-weight);
+    text-transform: uppercase;
+  }
+  .accordion > summary::-webkit-details-marker {
+    display: none;
+  }
+  .accordion > summary::after {
+    content: "+";
+    font-size: 1.125rem;
+    font-weight: 300;
+    line-height: 1;
+  }
+  .accordion[open] > summary::after {
+    content: "−";
+  }
+  .accordion-body {
+    padding-bottom: 1.5rem;
+    color: var(--ink-soft);
+  }
+
+  /* Breadcrumb trail with slash separators */
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: var(--text-caption);
+    color: var(--muted);
+  }
+  .breadcrumb li + li::before {
+    content: "/";
+    margin-right: 0.5rem;
+    color: var(--subtle);
+  }
+  .breadcrumb a:hover {
+    color: var(--ink);
+  }
 }

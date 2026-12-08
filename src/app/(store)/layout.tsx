@@ -1,0 +1,15 @@
+import { AnnouncementBar, SiteHeader } from "@/components/site/site-header";
+import { SiteFooter } from "@/components/site/site-footer";
+
+export default function StoreLayout({ children }: LayoutProps<"/">) {
+  return (
+    <>
+      <AnnouncementBar />
+      <SiteHeader />
+      <main id="main" className="flex-1">
+        {children}
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
